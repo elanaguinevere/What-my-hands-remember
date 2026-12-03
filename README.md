@@ -28,6 +28,10 @@ The project is organised by deliverable. Experiments 1–3 + limitations live in
 
 Every experiment is one standalone page in its own folder, works in **mouse mode** without a camera (for demos), and has a test plan + "log this round" button. Each deliverable folder has a short README with what to demo.
 
+Each experiment folder is built like the course demos: `index.html` (page + CSS) · `js/script.js` (elements at the top, functions, `init()` at the bottom) · `img/` when it has its own images.
+
+**New to the code?** Start with [`docs/HOW-THE-CODE-WORKS.md`](docs/HOW-THE-CODE-WORKS.md): a short tour, the six ideas the code uses everywhere, and where to change what.
+
 ```
 experiments/
   1-ml5/
@@ -72,7 +76,7 @@ js/
   steps/                one module per step: { id, detector, enter(ctx), exit(ctx) }
   lib/                  ml5 1.4.0, GSAP 3.15.0 + plugins
 experiments/            e0 … e9, LOG.md
-docs/                   TECHNICAL-LIMITATIONS.md
+docs/                   HOW-THE-CODE-WORKS.md (start here) · TECHNICAL-LIMITATIONS.md
 ```
 
 ### How a step works

@@ -1,55 +1,94 @@
-// "Show me how you hold your hands": record open / fist / pinch, train, continue.
-// State lives in machines.classifier (untrained → collecting ⇄ recording → training → ready).
+// ============================================================================
+// Step: teach — "Show me how you hold your hands"
+// ============================================================================
+// The visitor records an open hand, a fist and a pinch, then trains the network.
+// The state lives in machines.classifier:
+//   untrained → collecting ⇄ recording → training → ready
+// (Skipped in mouse mode: state.js sends setup → chop directly.)
+// ============================================================================
+
 import { story } from '../story.js';
 import { machines, values, enoughSamples, MIN_SAMPLES } from '../state.js';
 import { classifier, LABELS } from '../ml/classifier.js';
 
+const EPOCHS = 40;   // must match the default in classifier.train(), for the % below
+
 export default {
   id: 'teach',
   detector: 'hand',
+
   enter(ctx) {
-    const s = story.teach;
-    ctx.$('h2').textContent = s.title;
-    ctx.$('.lead').textContent = s.lead;
-    const msg = ctx.$('.message');
-    const trainBtn = ctx.$('[data-act="train"]'), skipBtn = ctx.$('[data-act="skip"]');
-    trainBtn.textContent = s.train; skipBtn.textContent = s.skip;
+    const text = story.teach;
+    ctx.$('h2').textContent = text.title;
+    ctx.$('.lead').textContent = text.lead;
+    const message = ctx.$('.message');
+    const trainButton = ctx.$('[data-act="train"]');
+    const skipButton = ctx.$('[data-act="skip"]');
+    trainButton.textContent = text.train;
+    skipButton.textContent = text.skip;
     machines.classifier.send('COLLECT');
 
-    const box = ctx.$('.shapes');
-    box.innerHTML = LABELS.map(l => `<button class="secondary" data-label="${l}">${s.shapes[l]} <b data-count="${l}">0</b></button>`).join('');
+    // One button per shape, each with a counter: "Fist 12/15"
+    const shapeButtons = ctx.$('.shapes');
+    shapeButtons.innerHTML = LABELS
+      .map(label => `<button class="secondary" data-label="${label}">${text.shapes[label]} <b data-count="${label}">0</b></button>`)
+      .join('');
+
+    // Update the counters and enable/disable the buttons
     const render = () => {
-      const c = values.get().samples;
-      LABELS.forEach(l => { ctx.$(`[data-count="${l}"]`).textContent = `${c[l]}/${MIN_SAMPLES}`; });
+      const counts = values.get().samples;
+      LABELS.forEach(label => {
+        ctx.$(`[data-count="${label}"]`).textContent = `${counts[label]}/${MIN_SAMPLES}`;
+      });
       const busy = machines.classifier.is('recording', 'training');
-      box.querySelectorAll('button').forEach(b => b.disabled = busy);
-      trainBtn.disabled = busy || !enoughSamples();
+      shapeButtons.querySelectorAll('button').forEach(button => { button.disabled = busy; });
+      trainButton.disabled = busy || !enoughSamples();
     };
-    ctx.cleanup(values.subscribe(render));
+    ctx.cleanup(values.subscribe(render));                  // subscribe() returns its own "unsubscribe"
     ctx.cleanup(machines.classifier.subscribe(render));
     render();
 
-    ctx.listen(box, 'click', async e => {
-      const label = e.target.closest('button')?.dataset.label;
+    // Click a shape: count down 3-2-1, then record it for 2.5 s
+    ctx.listen(shapeButtons, 'click', async event => {
+      const label = event.target.closest('button')?.dataset.label;
       if (!label || !machines.classifier.is('collecting')) return;
-      for (const n of [3, 2, 1]) { msg.textContent = `${s.shapes[label]} in ${n}…`; await ctx.wait(700); }
-      msg.textContent = 'Recording…';
+
+      for (const n of [3, 2, 1]) {
+        message.textContent = `${text.shapes[label]} in ${n}…`;
+        await ctx.wait(700);
+      }
+      message.textContent = 'Recording…';
+
       const before = values.get().samples[label];
       await classifier.record(label);
-      const got = values.get().samples[label] - before;
-      msg.textContent = got < 10 ? 'I couldn\'t see your hand well. Try again, a bit closer to the camera.' : `Got it (${got}).`;
+      const recorded = values.get().samples[label] - before;
+
+      // Fewer than 10 frames in 2.5 s: the hand was probably not seen well
+      message.textContent = recorded < 10
+        ? 'I couldn\'t see your hand well. Try again, a bit closer to the camera.'
+        : `Got it (${recorded}).`;
     });
 
-    ctx.listen(trainBtn, 'click', async () => {
-      msg.textContent = s.training;
+    ctx.listen(trainButton, 'click', async () => {
+      message.textContent = text.training;
       try {
-        await classifier.train({ onEpoch: (ep) => { msg.textContent = `${s.training} ${Math.round((ep + 1) / 40 * 100)}%`; } });
+        await classifier.train({
+          onEpoch: epoch => {
+            const percent = Math.round((epoch + 1) / EPOCHS * 100);
+            message.textContent = `${text.training} ${percent}%`;
+          }
+        });
         ctx.next();
       } catch (err) {
         console.error(err);
-        msg.textContent = 'That didn\'t work. Record the shapes again, or skip.';
+        message.textContent = 'That didn\'t work. Record the shapes again, or skip.';
       }
     });
-    ctx.listen(skipBtn, 'click', () => { classifier.useRules = true; ctx.next(); });
+
+    // Skip: no network, the distance rules decide the hand shape instead
+    ctx.listen(skipButton, 'click', () => {
+      classifier.useRules = true;
+      ctx.next();
+    });
   }
 };
