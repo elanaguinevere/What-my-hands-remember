@@ -141,6 +141,31 @@ export const hand = (pose, { skin = C.skin, sleeveColour = C.sleeve, withSleeve 
   return `<g class="hand-drawing">${arm}${outline}${fill}${details}</g>`;
 };
 
+// ---------- A hand holding the knife handle, seen from the side ----------
+// (0, 0) = the middle of the knife handle. The back of the hand sits on top of
+// the handle, the four fingers wrap around it (you see their ends below the
+// handle), the thumb rests forward along the side, the arm goes up to the right.
+export const knifeGrip = ({ skin = C.skin, sleeveColour = C.sleeve } = {}) => {
+  const parts = {
+    wrist: [[22, -22, 40, -34, 30]],                           // hand → forearm
+    thumb: [[-14, -16, -44, -6, 15]],                          // along the side of the handle
+    fingers: [[-20, -2, -21, 15, 15], [-6, 0, -6, 18, 15], [8, 0, 8, 18, 15], [21, -2, 22, 14, 14]]   // wrapped around
+  };
+  const backOfHand = { x: -30, y: -40, w: 62, h: 42, r: 20 };
+  const lines = [...parts.wrist, ...parts.thumb, ...parts.fingers];
+  const outline = rect(backOfHand, `fill="${C.ink}" stroke="${C.ink}" stroke-width="${OUTLINE}"`) +
+                  lines.map(([x1, y1, x2, y2, w]) => line(finger(x1, y1, x2, y2, w), w + OUTLINE, C.ink)).join('');
+  const fill = rect(backOfHand, `fill="${skin}"`) +
+               lines.map(([x1, y1, x2, y2, w]) => line(finger(x1, y1, x2, y2, w), w, skin)).join('');
+  return `<g class="grip-drawing">
+    <path d="M30,-50 L130,-114 L158,-66 L56,-14 Z" fill="${sleeveColour}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M40,-44 L62,-18" stroke="${C.ink}" stroke-opacity=".3" stroke-width="2"/>
+    ${outline}${fill}
+    <path d="M-20,-4 v-6 M-6,-2 v-6 M8,-2 v-6 M21,-4 v-6" stroke="${C.skinLine}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M-22,-30 q10,-6 22,-4" fill="none" stroke="${C.skinLine}" stroke-width="2" stroke-linecap="round"/>
+  </g>`;
+};
+
 // ---------- Kitchen things ----------
 
 // A chef's knife, blade pointing left, (0, 0) = where the blade meets the handle, edge at y = 0

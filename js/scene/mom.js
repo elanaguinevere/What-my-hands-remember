@@ -16,7 +16,7 @@
 // ============================================================================
 
 import { story } from '../story.js';
-import { hand, knife, pestle, spoon, pot, mortar, board, COLOURS } from './drawings.js';
+import { hand, knife, knifeGrip, pestle, spoon, pot, mortar, board, COLOURS } from './drawings.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -56,7 +56,7 @@ export function showMom(container, kind, options = {}) {
 }
 
 
-// ---------- Chop: her flat hand on the back of the knife, up and down ----------
+// ---------- Chop: her hand on the knife handle, up and down ----------
 function chopDemo(svg, animations) {
   svg.innerHTML = `
     ${board(40, 230, 320)}
@@ -65,9 +65,9 @@ function chopDemo(svg, animations) {
       ${[0, 1, 2].map(i => `<path d="M${226 + i * 16},230 l0,-34 q8,-4 16,2 l0,32 Z" fill="#f4ead6" stroke="${COLOURS.ink}" stroke-width="2" transform="rotate(${14 + i * 6} ${226 + i * 16} 230)"/>`).join('')}
       <path d="M150,230 L150,166 Q175,160 200,170 L200,230 Z" fill="#f4ead6" stroke="${COLOURS.ink}" stroke-width="2.5"/>
     </g>
-    <g transform="translate(230 230)"><g class="mom-knife">
+    <g transform="translate(210 230)"><g class="mom-knife">
       ${knife()}
-      <g transform="translate(-40 -52) scale(.72)">${hand('flat')}</g>
+      <g transform="translate(36 -18)">${knifeGrip()}</g>
     </g></g>`;
   const blade = svg.querySelector('.mom-knife');
   // Up slowly, down quick: about 1.4 chops per second (the speed she asks for)
