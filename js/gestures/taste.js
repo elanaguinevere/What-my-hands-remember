@@ -99,6 +99,7 @@ export class TasteDetector {
     this.spicySince = null;
     this.until = 0;           // no new event before this time (cooldown)
     this.rearmed = true;      // false right after an event, until the face relaxes
+    this.changes = null;      // the last changes compared with the baseline, in % (for diagnostics)
   }
 
   get calibrated() { return !!this.baseline; }
@@ -130,6 +131,7 @@ export class TasteDetector {
     const liftChange = (m.lift - base.lift) * 100;          // + = corners higher
     const browChange = (m.brow / base.brow - 1) * 100;      // − = brows lower
     const eyesClosing = (1 - m.eye / base.eye) * 100;       // + = eyes more closed
+    this.changes = { width: widthChange, lift: liftChange, brow: browChange, eyes: eyesClosing };
 
     // Both parts of a reaction must be there, so take the SMALLEST of the two
     this.warmth = Math.min(clamp01(widthChange / options.smileWidth), clamp01(liftChange / options.smileLift));

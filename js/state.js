@@ -57,6 +57,7 @@ export const values = createStore({
   reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
   samples: { open: 0, fist: 0, pinch: 0 },   // recorded training samples per shape
   spicesAdded: 0,
+  taste: null,            // live face changes in the taste step (debug panel)
   lastError: null         // { name, message } of the last camera/model error
 });
 values.subscribe((now, before) => broadcast({ id: 'values', s: now, prev: before }));

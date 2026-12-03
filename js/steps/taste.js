@@ -13,14 +13,26 @@
 //   everything is relative to a FRESH neutral calibration: a 4-hour-old one
 //   broke the brow rule → the detector is created (and calibrates) right here
 //   after an event the face must relax before the next one counts
+//
+// Found in the app (3 Dec): calibration started the moment the step appeared,
+// while the visitor was still moving or already smiling ("Taste it."). A smiling
+// baseline makes a smile impossible to detect. So:
+//   - wait SETTLE_MS before collecting the neutral frames
+//   - if the mouth is clearly NARROWER than the baseline for a second, the
+//     baseline was a smile → calibrate again (talking only reached −6% in E6)
+//   - a "straight face again" button (camera mode)
 // ============================================================================
 
 import { story } from '../story.js';
-import { machines } from '../state.js';
+import { machines, values } from '../state.js';
 import { TasteDetector } from '../gestures/taste.js';
 import { loadFaceMesh } from '../input/models.js';
 import { showMom } from '../scene/mom.js';
 import { pot, spoon, steam, COLOURS } from '../scene/drawings.js';
+
+const SETTLE_MS = 1500;            // wait this long before calibrating
+const NARROWER_THAN_BASELINE = -12; // mouth width change (%) that means: the baseline was a smile
+const NARROWER_FOR_MS = 1000;       // … for this long
 
 function buildScene(svg) {
   svg.innerHTML = `
@@ -63,6 +75,20 @@ export default {
     const taste = new TasteDetector();   // a fresh calibration, right before tasting
     let done = false;
     let busy = false;                    // while the yogurt goes in
+    let calibrateFrom = performance.now() + SETTLE_MS;   // ignore faces until then
+    let narrowerSince = null;
+
+    // Start the neutral calibration again (button, or when the baseline turns out to be a smile)
+    const recalibrate = () => {
+      taste.recalibrate();
+      calibrateFrom = performance.now() + SETTLE_MS;
+      narrowerSince = null;
+      mom.react('watch');
+      ctx.hint(text.calibrating);
+    };
+    const againButton = ctx.$('[data-act="recalibrate"]');
+    againButton.textContent = text.recalibrate;
+    ctx.listen(againButton, 'click', recalibrate);
 
     if (ctx.mode === 'camera') {
       ctx.hint(text.calibrating);
@@ -118,7 +144,29 @@ export default {
     };
 
     // Camera
-    ctx.on('face', face => handle(taste.update(face)));
+    let lastDiagnostics = 0;
+    ctx.on('face', face => {
+      const now = performance.now();
+      if (!taste.calibrated && now < calibrateFrom) return;   // let the face settle first
+      handle(taste.update(face));
+
+      // Self-repair: mouth much narrower than "neutral" → the baseline was a smile
+      const changes = taste.changes;
+      if (taste.calibrated && changes && changes.width < NARROWER_THAN_BASELINE) {
+        narrowerSince = narrowerSince ?? now;
+        if (now - narrowerSince > NARROWER_FOR_MS) recalibrate();
+      } else {
+        narrowerSince = null;
+      }
+
+      // For the debug panel (press D): what the face does compared with neutral, like E6's "why" line
+      if (changes && now - lastDiagnostics > 250) {
+        lastDiagnostics = now;
+        const r = v => Math.round(v * 10) / 10;
+        values.set({ taste: `width ${r(changes.width)}% · corners ${r(changes.lift)} · brows ${r(changes.brow)}% · eyes ${r(changes.eyes)}% · warmth ${r(taste.warmth)} · spicy ${r(taste.spicy)}` });
+      }
+    });
+    ctx.cleanup(() => values.set({ taste: null }));
 
     // Mouse / keyboard: hold H (smile) or S (too spicy). The on-screen buttons do the same.
     const held = {};   // e.g. { h: true, s: false }

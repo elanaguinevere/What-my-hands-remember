@@ -134,6 +134,8 @@ body[data-flow="teach"] #coach { right: 5vw; bottom: auto; top: 5.5rem; }
 /* Mouse-only controls */
 .mouse-only { display: none; }
 body[data-input="mouse"] .mouse-only, body[data-input="none"] .mouse-only { display: flex; }
+.camera-only { display: none; }
+body[data-input="camera"] .camera-only { display: flex; }
 
 /* Debug panel */
 #debug { position: fixed; left: 1rem; bottom: 1rem; width: 320px; max-height: 70vh; overflow: auto; background: rgba(255,255,255,.95); color: var(--ink); border: 1px solid var(--ink); border-radius: 8px; padding: .8rem; font: .72rem var(--mono); z-index: 50; }
