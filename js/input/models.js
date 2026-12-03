@@ -145,6 +145,9 @@ function stop() {
   activeDetector = null;
 }
 
+// Which model is running right now ('hand' | 'face' | null), for the coach
+export const getActiveDetector = () => activeDetector;
+
 // main.js calls this on every step change (and when the input changes)
 export function useDetector(kind, { shapes = false } = {}) {
   wantedDetector = kind;

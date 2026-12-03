@@ -19,6 +19,7 @@ import { bus } from './core/bus.js';
 import { staticChecks } from './core/system-check.js';
 import { useDetector } from './input/models.js';
 import { startCamera } from './input/camera.js';
+import { initCoach } from './input/coach.js';
 import { story } from './story.js';
 import { initStatusLight, initProgress, initDebug, initBodyState, toast, notice } from './ui.js';
 
@@ -272,6 +273,7 @@ const init = async () => {
   initStatusLight();
   initProgress();
   initDebug();
+  initCoach();   // camera preview points + tips ("I can't see your hand", "come closer"…)
 
   // "Skip" button on every interactive step, for when a gesture just won't work for someone
   document.getElementById('skip').addEventListener('click', () => machines.flow.send('NEXT'));

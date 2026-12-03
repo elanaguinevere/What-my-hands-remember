@@ -114,6 +114,7 @@ class HandShapeClassifier {
     this.samples = [];
     this.nn = null;
     this.recordingLabel = null;
+    this.useRules = false;
     values.set({ samples: { open: 0, fist: 0, pinch: 0 } });
     if (machines.classifier.is('ready')) machines.classifier.send('RETRAIN');
   }

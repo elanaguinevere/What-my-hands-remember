@@ -15,7 +15,7 @@ Status: ✅ built — checked in headless Chrome on 14 Nov for #1, 4, 6, 9, 11, 
 | 3 | No camera API (old browser) | `!navigator.mediaDevices?.getUserMedia` | Mouse mode + "try a recent Chrome, Edge or Firefox" | ✅ |
 | 4 | No camera at all | `enumerateDevices()` has no `videoinput` | Camera button disabled from the start | ✅ |
 | 5 | Camera already blocked for this site | `navigator.permissions.query({ name: 'camera' })` = `denied` (Chrome/Edge only) | Explain how to unblock (camera icon in the address bar) + mouse mode | 🟡 |
-| 6 | No GPU / software rendering → TF.js on CPU (0.5 fps in E1) | `navigator.gpu.requestAdapter()`, WebGL2 context, renderer name contains SwiftShader / llvmpipe | Warn + suggest hardware acceleration; mouse mode recommended | ✅ (headless Chrome = SwiftShader) |
+| 6 | No GPU / software rendering → TF.js on CPU (0.5 fps in E1) | `navigator.gpu.requestAdapter()`, WebGL2 context, renderer name contains SwiftShader / llvmpipe; after loading: `tf.getBackend() === 'cpu'` | Setup says so in plain words; after HandPose loads on the CPU a notice offers the mouse | ✅ (headless Chrome = SwiftShader) |
 | 7 | WebGL only (≈ 22 fps in E1) | Same check, WebGPU missing | HandPose `lite` instead of `full` (E1: lite is faster) | 🟡 |
 | 8 | Weak laptop (< 4 cores) | `navigator.hardwareConcurrency`, `deviceMemory` | Only one model detects at a time; FaceMesh only loads during the stir step | 🟡 |
 | 9 | Small screen | `innerWidth < 1024 or innerHeight < 600` | Notice "best on a laptop" + "continue anyway" | ✅ |
@@ -41,10 +41,10 @@ Status: ✅ built — checked in headless Chrome on 14 Nov for #1, 4, 6, 9, 11, 
 |---|---|---|---|---|
 | 20 | Camera unplugged / taken by another app mid-story | Track `ended` / `mute`, `devicechange` with no cameras | Session machine → `blocked`; notice with **Try again** / **Continue with my mouse** | ✅ (simulated) 🟡 (real unplug) |
 | 21 | Tab in the background | `visibilitychange` | Detection stops (`detectStop`), resumes on return; no burst of stale results | ✅ |
-| 22 | Low frame rate | Rolling fps over 2 s (< 20 laggy, < 10 too slow) | Status light shows fps; suggest lite model / closing tabs; mouse mode below 10 | 🟡 |
-| 23 | Too dark / backlit (window behind you) | Average brightness of a 32×24 copy of the frame; edges much brighter than centre = backlit | Hint "turn on a light in front of you" | 🟡 |
-| 24 | Hand too close, too far, half out of the image | Palm size in px; keypoints within 3 % of the border | Hint "come closer" / "move back" / "keep your hand in the middle" | 🟡 |
-| 25 | Two people / two hands in view | `maxHands: 1` picks one, possibly the wrong one | 🔍 Ask to cook alone in the intro; later: follow the hand closest to the previous position | 🔍 |
+| 22 | Low frame rate | Rolling fps over 2 s (< 20 laggy, < 10 too slow) | Status light shows fps; below 10 fps for 5 s the coach offers the mouse (once) — `js/input/coach.js` | 🟡 |
+| 23 | Too dark / backlit (window behind you) | Average brightness of a 32×24 copy of the frame; edges much brighter than centre = backlit | Coach tip next to the preview after 3 s: "turn on a light in front of you" | 🟡 |
+| 24 | Hand too close, too far, half out of the image, or not in view | Palm size in px; keypoints within 3 % of the border; no hand for 1.5 s | Coach tip: "I can't see your hand" / "come closer" / "move back" / "keep your hand in the middle"; the preview shows the tracked points | 🟡 |
+| 25 | Two people / two hands in view | `maxHands: 1` picks one, possibly the wrong one | The intro asks to be alone in front of the camera; 🔍 later: follow the hand closest to the previous position | 🔍 |
 | 26 | Movement depends on distance to the camera | — | Every gesture is measured in **palms** (wrist → middle finger base), not pixels | ✅ |
 | 27 | Mirrored image confuses left/right | — | `flipped: true` on the models + mirrored preview | ✅ |
 | 28 | Jitter when the hand is still | E1: worst gap 74–283 ms; E2 graph | Smoothing (EMA in the detectors, `gsap.quickTo` in the mappings) + hysteresis on every event | ✅ |

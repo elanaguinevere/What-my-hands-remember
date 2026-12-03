@@ -71,8 +71,13 @@ js/
   input/
     camera.js           webcam life cycle → camera machine
     models.js           lazy ml5, HandPose / FaceMesh loading, one detector at a time, pause when hidden
+    coach.js            points on the camera preview + tips: no hand / come closer / light (E5, E9), slow → mouse (E1)
+  scene/
+    drawings.js         hands (open, fist, flat, pinch, 1–3 fingers), knife, pestle, spoon, pot, mortar as SVG
+    mom.js              her side of the counter: animated demonstration per step (or the filmed video, see story.js)
   ml/classifier.js      self-trained open / fist / pinch network (+ distance-rule fallback)
-  gestures/             detectors ported from the experiments: chop, circle, pinch, taste, hand helpers
+  gestures/             detectors ported from the experiments: chop, circle, pinch, taste, hand helpers,
+                        follow.js (palm position in palms, for tools that follow your hand — E8)
   steps/                one module per step: { id, detector, enter(ctx), exit(ctx) }
   lib/                  ml5 1.4.0, GSAP 3.15.0 + plugins
 experiments/            e0 … e9, LOG.md
@@ -132,9 +137,24 @@ Live values (fps, TF backend, light, hand framing, samples, warnings) live in `v
 
 Each step also has its own small sub-state (e.g. chop: chopping ⇄ too-fast → done; taste: calibrating → tasting → spicy (yogurt) → tasting → right).
 
-## Still to do (after 17 Nov)
+## How the experiment findings are built in (3 Dec)
 
-- Replace the `.mom-hands` placeholders with the filmed video of mom's hands.
-- Final illustrations (pencil style from the storyboard) instead of the placeholder SVGs.
+| Step | What you see | Finding |
+|---|---|---|
+| every step | her hands demonstrate on the left (drawn, or her video); your hands are a pencil outline on the right | concept: copying is the mechanic |
+| every step | a coach next to the camera preview: "I can't see your hand", "come closer", "turn on a light"; very slow → offer the mouse | E5 (hand lost 77% → no feedback), E9, E1 |
+| setup | plain-language problems only; a CPU-only browser is offered the mouse | E9, E1 (0.5 fps on CPU) |
+| teach | big camera preview, bars per shape, "fewer than 10 samples" warning | E5 |
+| chop | the knife follows your hand down; too fast → her hand on yours | E2 (strokes for "too fast", palm-size fix), E8 direct + state |
+| grind | seeds → powder (MorphSVG), pestle leans to your hand, fist only, ~6 turns | E4 v2.1, E7, E8 accumulate |
+| spices | she shows 2 or 3, your pinch drops the grains, one too many → she laughs | E5 v2 counter, E8 event |
+| stir | spoon follows your palm, steam = speed, colour = turns, too fast → her hand, hand gone → lid | E4, all five E8 mappings |
+| taste | fresh neutral calibration right here; smile = right, eyes + brows = too spicy → she laughs, yogurt | E6 v3.2 |
+| on your own | the only scroll-driven scene: day → night, recipe card wipes blank, salt from a hand in her colours | E7 |
+
+## Still to do
+
+- Film mom's hands and put the paths in `story.js` (`momVideo` per step); until then the drawn version shows.
+- Test the whole experience with a real webcam (E2 chop palm fix, coach tips, spices round of 2–3).
 - Tune thresholds with the E9 prototype test (5 people).
 - Investigate self-hosting the model weights (see limitation #16).

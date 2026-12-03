@@ -5,12 +5,44 @@
 //   calibrating (neutral face) → tasting → smile = 'right' → next step
 //                                        → too spicy → yogurt (MotionPath) → tasting again
 // The face reading itself is in gestures/taste.js.
+//
+// Findings used here (E6):
+//   the concept's "mouth open + eyes scrunched" didn't match a real reaction;
+//   what works: smile = wider mouth AND corners up; too spicy = eyes scrunched
+//   AND brows pulled down (mouth stays closed), not while smiling
+//   everything is relative to a FRESH neutral calibration: a 4-hour-old one
+//   broke the brow rule → the detector is created (and calibrates) right here
+//   after an event the face must relax before the next one counts
 // ============================================================================
 
 import { story } from '../story.js';
 import { machines } from '../state.js';
 import { TasteDetector } from '../gestures/taste.js';
 import { loadFaceMesh } from '../input/models.js';
+import { showMom } from '../scene/mom.js';
+import { pot, spoon, steam, COLOURS } from '../scene/drawings.js';
+
+function buildScene(svg) {
+  svg.innerHTML = `
+    <path class="yogurt-path" d="M600,30 C520,-20 390,30 330,176" fill="none"/>
+    ${steam(320, 50, 'steam')}
+    <g class="sketch">${pot(320, 190, 190, 34, 'curry', '#9c4a1c')}</g>
+    <ellipse class="yogurt" cx="320" cy="194" rx="0" ry="0" fill="#fbf6ec"/>
+    <g class="taste-spoon" transform="translate(470 250) rotate(-30) scale(1.2)">${spoon()}
+      <ellipse cx="0" cy="-2" rx="11" ry="15" fill="#9c4a1c"/></g>
+    <g class="yogurt-spoon" opacity="0">
+      <ellipse cx="0" cy="0" rx="22" ry="12" fill="${COLOURS.wood}" stroke="${COLOURS.ink}" stroke-width="2.5"/>
+      <ellipse cx="0" cy="-3" rx="15" ry="6" fill="#fbf6ec"/>
+      <rect x="18" y="-4" width="70" height="8" rx="4" fill="${COLOURS.wood}" stroke="${COLOURS.ink}" stroke-width="2.5"/>
+    </g>`;
+  return {
+    path: svg.querySelector('.yogurt-path'),
+    yogurtSpoon: svg.querySelector('.yogurt-spoon'),
+    yogurt: svg.querySelector('.yogurt'),
+    curry: svg.querySelector('.curry'),
+    steamEl: svg.querySelector('.steam')
+  };
+}
 
 export default {
   id: 'taste',
@@ -19,8 +51,18 @@ export default {
   enter(ctx) {
     const text = story.taste;
     ctx.say(text.mom);
-    const taste = new TasteDetector();
+    const mom = showMom(ctx.$('.mom-art'), 'taste');
+    ctx.cleanup(mom.stop);
+
+    const scene = ctx.$('.scene');
+    const { path, yogurtSpoon, yogurt, curry, steamEl } = buildScene(scene);
+    gsap.set(steamEl, { opacity: 0.7 });
+    const steamLoop = gsap.to(steamEl, { y: -8, opacity: 0.35, duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    ctx.cleanup(() => steamLoop.kill());
+
+    const taste = new TasteDetector();   // a fresh calibration, right before tasting
     let done = false;
+    let busy = false;                    // while the yogurt goes in
 
     if (ctx.mode === 'camera') {
       ctx.hint(text.calibrating);
@@ -36,39 +78,43 @@ export default {
       ctx.hint(text.mouseHint);
     }
 
-    // Too spicy: a spoon of yogurt flies along a path into the pot (GSAP MotionPath)
+    // Too spicy: she laughs, a spoon of yogurt flies along a path into the pot (MotionPath)
     const tooSpicy = () => {
+      busy = true;
       ctx.say(text.spicy);
-      const spoon = ctx.$('.spoon');
-      const path = ctx.$('.yogurt-path');
-      gsap.timeline()
-        .set(spoon, { opacity: 1 })
-        .to(spoon, {
+      mom.react('laugh');
+      const tl = gsap.timeline({ onComplete: () => { busy = false; mom.react('watch'); ctx.say(text.again); } });
+      tl.set(yogurtSpoon, { opacity: 1, rotation: 0 })
+        .to(yogurtSpoon, {
           duration: 1.2,
           ease: 'power1.inOut',
           motionPath: { path, align: path, alignOrigin: [0.5, 0.5] }   // follow the <path> in the SVG
         })
-        .to(spoon, { rotation: -70, duration: 0.3 })                             // tip the spoon
-        .to(ctx.$('.curry'), { attr: { fill: '#c97a45' }, duration: 1 }, '<')    // '<' = at the same time as the tip
-        .to(spoon, { opacity: 0, duration: 0.4 })
-        .set(spoon, { clearProps: 'transform' })                                 // back to the start for next time
-        .add(() => ctx.say(text.mom));
+        .to(yogurtSpoon, { rotation: -70, duration: 0.3 })                     // tip the spoon
+        .to(yogurt, { attr: { rx: 50, ry: 10 }, duration: 0.4 }, '<')         // '<' = at the same time as the tip
+        .to(curry, { attr: { fill: '#c97a45' }, duration: 1 }, '<')
+        .to(yogurtSpoon, { opacity: 0, duration: 0.4 })
+        .to(yogurt, { attr: { rx: 0, ry: 0 }, duration: 1.4 }, '<')           // stirred in
+        .set(yogurtSpoon, { clearProps: 'transform' });                        // back to the start for next time
     };
 
     const justRight = () => {
       if (done) return;
       done = true;
       ctx.say(text.right);
+      mom.react('smile');
       ctx.progress(1);
-      ctx.later(() => ctx.next(), 1600);
+      ctx.later(() => ctx.next(), 2000);
     };
 
     // Handles what the TasteDetector returns (from the camera AND from the mouse/keyboard)
     const handle = event => {
       if (event === 'calibrated') ctx.hint(text.hint);
-      if (event === 'too-spicy') tooSpicy();
+      if (event === 'too-spicy' && !busy && !done) tooSpicy();
       if (event === 'right') justRight();
-      ctx.progress(Math.min(0.9, taste.warmth));   // the bar fills while smiling (100% only when done)
+      // The bar shows the calibration first, then how much you smile (100% only when done)
+      const readyToTaste = taste.calibrated || ctx.mode === 'mouse';   // the mouse needs no calibration
+      if (!done) ctx.progress(readyToTaste ? Math.min(0.9, taste.warmth) : taste.progress * 0.3);
     };
 
     // Camera

@@ -17,6 +17,17 @@
 <body data-flow="intro">
   <p class="file-warning">This page has to be served, not opened as a file. In the project folder run <code>npx serve</code> and open the localhost link.</p>
 
+  <!-- The pencil look: a filter that makes straight lines a little wobbly, like a drawing.
+       Used with filter: url(#pencil) on the parts of the scenes that don't move. -->
+  <svg class="defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
   <!-- ===== HUD: always visible ===== -->
   <header class="hud">
     <div class="status"><span id="status-light" data-colour="grey"></span><span id="status-label"></span></div>
@@ -28,10 +39,12 @@
     <!-- Intro -->
     <section class="step" data-step="intro">
       <div class="centre">
+        <svg class="intro-art" viewBox="0 0 640 260" aria-hidden="true"></svg>
         <h1></h1>
         <p class="sub"></p>
         <p class="lead"></p>
         <button></button>
+        <p class="note"></p>
       </div>
     </section>
 
@@ -48,123 +61,62 @@
 
     <!-- Teach your hands (self-trained classifier) -->
     <section class="step" data-step="teach">
-      <div class="centre">
-        <h2></h2>
-        <p class="lead"></p>
-        <div class="shapes row"></div>
-        <p class="message" aria-live="polite"></p>
-        <div class="row"><button data-act="train" disabled></button><button data-act="skip" class="link"></button></div>
+      <div class="teach-layout">
+        <div class="teach-text">
+          <h2></h2>
+          <p class="lead"></p>
+          <div class="shapes"></div>
+          <p class="message" aria-live="polite"></p>
+          <div class="row left"><button data-act="train" disabled></button><button data-act="skip" class="link"></button></div>
+        </div>
+        <div class="teach-camera-spot" aria-hidden="true"></div>
       </div>
     </section>
 
-    <!-- 1 · Chop -->
+    <!-- 1 · Chop · 2 · Grind · 3 · Spices · 4 · Stir · 5 · Taste
+         Same layout for each: her side of the counter on the left, yours on the right.
+         The steps draw their own scene into the empty <svg> (js/steps/…). -->
     <section class="step" data-step="chop">
       <div class="counter">
-        <figure class="mom"><div class="mom-hands" data-placeholder="her hands · chopping"></div><figcaption class="say" aria-live="polite"></figcaption></figure>
-        <div class="you">
-          <svg class="scene board" viewBox="0 0 640 280" aria-label="Cutting board with an onion">
-            <rect x="60" y="200" width="520" height="34" rx="10" class="wood"/>
-            <g class="onion"></g>
-            <path class="onion-root" d="M220,200 L220,130 C200,128 168,150 168,176 C168,192 180,200 196,200 Z"/>
-          </svg>
-          <p class="hint"></p>
-          <div class="step-progress"><i></i></div>
-        </div>
+        <figure class="mom"><span class="side-label">her hands</span><div class="mom-art"></div><figcaption class="say" aria-live="polite"></figcaption></figure>
+        <div class="you"><span class="side-label">your hands</span><svg class="scene" viewBox="0 0 640 360" aria-label="Cutting board with an onion"></svg><p class="hint"></p><p class="too-fast-note"></p><div class="step-progress"><i></i></div></div>
       </div>
     </section>
 
-    <!-- 2 · Grind -->
     <section class="step" data-step="grind">
       <div class="counter">
-        <figure class="mom"><div class="mom-hands" data-placeholder="her hands · grinding"></div><figcaption class="say" aria-live="polite"></figcaption></figure>
-        <div class="you">
-          <svg class="scene" viewBox="0 0 640 360" aria-label="Mortar with whole spices">
-            <ellipse cx="320" cy="300" rx="190" ry="26" fill="#c9b79a"/>
-            <path d="M150,170 Q160,300 320,300 Q480,300 490,170 Z" fill="#8f8577" stroke="#2b2622" stroke-width="3"/>
-            <ellipse cx="320" cy="170" rx="170" ry="34" fill="#6f665a" stroke="#2b2622" stroke-width="3"/>
-            <g class="seeds"></g>
-          </svg>
-          <p class="hint"></p>
-          <div class="step-progress"><i></i></div>
-        </div>
+        <figure class="mom"><span class="side-label">her hands</span><div class="mom-art"></div><figcaption class="say" aria-live="polite"></figcaption></figure>
+        <div class="you"><span class="side-label">your hands</span><svg class="scene" viewBox="0 0 640 360" aria-label="Mortar with whole spices"></svg><p class="hint"></p><div class="step-progress"><i></i></div></div>
       </div>
     </section>
 
-    <!-- 3 · Spices -->
     <section class="step" data-step="spices">
       <div class="counter">
-        <figure class="mom"><div class="mom-hands" data-placeholder="her hands · showing the number of pinches"></div><figcaption class="say" aria-live="polite"></figcaption></figure>
-        <div class="you">
-          <svg class="scene" viewBox="0 0 640 360" aria-label="Pot of curry">
-            <path d="M150,190 L170,330 Q320,355 470,330 L490,190 Z" fill="#3b3430" stroke="#2b2622" stroke-width="3"/>
-            <ellipse class="curry" cx="320" cy="190" rx="170" ry="30" fill="#e8c27a" stroke="#2b2622" stroke-width="3"/>
-            <g class="particles"></g>
-          </svg>
-          <p class="pinches"><span class="count">0</span> / <span class="target">3</span> pinches</p>
-          <p class="hint"></p>
-          <div class="step-progress"><i></i></div>
-        </div>
+        <figure class="mom"><span class="side-label">her hands</span><div class="mom-art"></div><figcaption class="say" aria-live="polite"></figcaption></figure>
+        <div class="you"><span class="side-label">your hands</span><svg class="scene" viewBox="0 0 640 360" aria-label="Pot of curry"></svg><p class="pinches"></p><p class="hint"></p><div class="step-progress"><i></i></div></div>
       </div>
     </section>
 
-    <!-- 4 · Stir -->
     <section class="step" data-step="stir">
       <div class="counter">
-        <figure class="mom"><div class="mom-hands" data-placeholder="her hands · stirring"></div><figcaption class="say" aria-live="polite"></figcaption></figure>
-        <div class="you">
-          <svg class="scene" viewBox="0 0 640 360" aria-label="Pot of curry being stirred">
-            <g class="steam" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="0">
-              <path d="M260,120 C240,90 280,70 260,40"/><path d="M320,110 C300,80 340,60 320,25"/><path d="M380,120 C360,90 400,70 380,40"/>
-            </g>
-            <path d="M130,170 L150,320 Q320,350 490,320 L510,170 Z" fill="#3b3430" stroke="#2b2622" stroke-width="3"/>
-            <ellipse class="curry" cx="320" cy="170" rx="190" ry="34" fill="#e6b85c" stroke="#2b2622" stroke-width="3"/>
-            <path class="swirl" d="M220,170 C260,150 380,150 420,170 C380,190 260,190 250,172" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="4"/>
-          </svg>
-          <p class="hint"></p>
-          <p class="too-fast-note">Slowly. It burns if you rush it.</p>
-          <div class="step-progress"><i></i></div>
-        </div>
+        <figure class="mom"><span class="side-label">her hands</span><div class="mom-art"></div><figcaption class="say" aria-live="polite"></figcaption></figure>
+        <div class="you"><span class="side-label">your hands</span><svg class="scene" viewBox="0 0 640 360" aria-label="Pot of curry being stirred"></svg><p class="hint"></p><p class="too-fast-note"></p><div class="step-progress"><i></i></div></div>
       </div>
     </section>
 
-    <!-- 5 · Taste -->
     <section class="step" data-step="taste">
       <div class="counter">
-        <figure class="mom"><div class="mom-hands" data-placeholder="her face · watching you taste"></div><figcaption class="say" aria-live="polite"></figcaption></figure>
-        <div class="you">
-          <svg class="scene" viewBox="0 0 640 360" aria-label="Tasting the curry">
-            <path class="yogurt-path" d="M600,40 C520,-10 380,40 320,165" fill="none"/>
-            <path d="M130,170 L150,320 Q320,350 490,320 L510,170 Z" fill="#3b3430" stroke="#2b2622" stroke-width="3"/>
-            <ellipse class="curry" cx="320" cy="170" rx="190" ry="34" fill="#9c4a1c" stroke="#2b2622" stroke-width="3"/>
-            <g class="spoon" opacity="0">
-              <ellipse cx="0" cy="0" rx="22" ry="12" fill="#b88a5a" stroke="#2b2622" stroke-width="2.5"/>
-              <ellipse cx="0" cy="-3" rx="15" ry="6" fill="#fbf6ec"/>
-              <rect x="18" y="-4" width="60" height="8" rx="4" fill="#b88a5a" stroke="#2b2622" stroke-width="2.5"/>
-            </g>
-          </svg>
-          <p class="hint"></p>
+        <figure class="mom"><span class="side-label">her face</span><div class="mom-art"></div><figcaption class="say" aria-live="polite"></figcaption></figure>
+        <div class="you"><span class="side-label">your face</span><svg class="scene" viewBox="0 0 640 360" aria-label="Tasting the curry"></svg><p class="hint"></p>
           <div class="row mouse-only"><button class="secondary" data-face="h">hold: smile</button><button class="secondary" data-face="s">hold: too spicy</button></div>
-          <div class="step-progress"><i></i></div>
-        </div>
+          <div class="step-progress"><i></i></div></div>
       </div>
     </section>
 
     <!-- 6 · On your own (scroll) -->
     <section class="step" data-step="alone">
       <div class="sticky">
-        <svg class="kitchen" viewBox="0 0 640 360" aria-label="My own kitchen at night">
-          <rect width="640" height="360" fill="#2a2638"/>
-          <rect class="her-kitchen" width="640" height="360" fill="#f0c98a"/>
-          <circle class="lamp" cx="320" cy="40" r="40" fill="#ffd27a" opacity=".2"/>
-          <g transform="translate(60 90)">
-            <rect width="170" height="210" rx="6" fill="#fbf6ec" stroke="#2b2622" stroke-width="3"/>
-            <g class="recipe" stroke="#2b2622" stroke-width="4" stroke-linecap="round">
-              <path d="M20,40 H150"/><path d="M20,70 H130"/><path d="M20,100 H145"/><path d="M20,130 H110"/><path d="M20,160 H140"/>
-            </g>
-          </g>
-          <path d="M330,200 L345,320 Q450,340 555,320 L570,200 Z" fill="#3b3430" stroke="#fbf6ec" stroke-width="3"/>
-          <ellipse cx="450" cy="200" rx="120" ry="22" fill="#9c4a1c" stroke="#fbf6ec" stroke-width="3"/>
-        </svg>
+        <svg class="kitchen" viewBox="0 0 960 540" aria-label="My own kitchen at night"></svg>
         <div class="lines"></div>
         <p class="hint"></p>
       </div>
@@ -173,14 +125,19 @@
     <!-- Finale -->
     <section class="step" data-step="finale">
       <div class="centre">
+        <svg class="finale-art" viewBox="0 0 400 220" aria-hidden="true"></svg>
         <p class="finale-line"></p>
         <button></button>
       </div>
     </section>
   </main>
 
-  <!-- Camera preview (small, so you can see your own hands) -->
-  <div id="pip" aria-hidden="true"><video id="video" autoplay playsinline muted></video></div>
+  <!-- Camera preview (small, so you can see your own hands) + the points the model sees + the coach -->
+  <div id="pip" aria-hidden="true">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="pip-points" width="640" height="480"></canvas>
+  </div>
+  <p id="coach" role="status" aria-live="polite"></p>
 
   <!-- Blocking notice (camera lost, small screen…) -->
   <div id="notice" role="dialog" aria-modal="true" hidden>

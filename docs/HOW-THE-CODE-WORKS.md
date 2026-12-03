@@ -87,11 +87,21 @@ around one threshold would otherwise fire again and again (that is exactly what 
 A hand signal becomes an animation value in 4 steps: input range → 0..1 → ease curve → output range → (smoothed) on the element.
 Five kinds: direct (spoon follows the hand), continuous (speed → steam), accumulate (turns → curry colour), event (pinch → spice), state (too fast → mom's hand).
 
+## What each step draws
+
+Every cooking step has the same layout: **her side** (`.mom-art`, filled by `js/scene/mom.js`) and **your side** (the `<svg class="scene">`, drawn by the step itself with the shapes from `js/scene/drawings.js`).
+Her hands are in colour; yours are a pencil outline. A tool that follows your hand uses `HandFollower` from `js/gestures/follow.js` + a `Mapping` (direct, smoothed 0.12 s), exactly like E8.
+
+The coach (`js/input/coach.js`) watches every camera step: no hand / no face for 1.5 s → a tip next to the preview; a framing or light warning that lasts → its fix; below 10 fps for 5 s → offer the mouse.
+
 ## Where do I change…
 
 | I want to change… | File |
 |---|---|
 | any text the visitor reads | `js/story.js` |
+| use the filmed video of mom's hands | `momVideo` per step in `js/story.js` (e.g. `'assets/mom/chop.mp4'`) |
+| how her hands / the tools look | `js/scene/drawings.js` (her demonstration: `js/scene/mom.js`) |
+| when the coach speaks up | the numbers at the top of `js/input/coach.js` |
 | what happens in one recipe step | `js/steps/<step>.js` |
 | how sensitive a gesture is (thresholds) | the `DEFAULT_OPTIONS` at the top of `js/gestures/<gesture>.js` |
 | the order of the steps | `STEPS` in `js/state.js` (+ a `<section data-step="…">` in `index.html`) |

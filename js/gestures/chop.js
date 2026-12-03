@@ -12,6 +12,9 @@
 // within one second → 'too-fast', and no chops count until the visitor slows down.
 //
 // Units: positions are in PALMS (see hand.js), speed in palms per second.
+// The palm size is SLOWLY averaged (3% per frame), like in E4 v2 and E8 v1.1:
+// dividing by the current palm size made the position wobble whenever the
+// hand tilted (the open issue after E2).
 // In image coordinates y grows DOWNWARDS, so a positive speed = moving down.
 //
 // Usage (steps/chop.js):
@@ -32,6 +35,7 @@ const DEFAULT_OPTIONS = {
 export class ChopDetector {
   constructor(options = {}) {
     this.options = { ...DEFAULT_OPTIONS, ...options };
+    this.palmAvg = null;      // slowly averaged palm size (px); kept when the hand is lost
     this.reset();
   }
 
@@ -64,7 +68,10 @@ export class ChopDetector {
     const keypoints = hand.keypoints;
 
     // --- 1. Where is the wrist, and how fast is it moving? ---
-    const y = keypoints[KP.WRIST].y / palmSize(keypoints);
+    const palm = palmSize(keypoints);
+    if (this.palmAvg === null) this.palmAvg = palm;
+    else this.palmAvg += (palm - this.palmAvg) * 0.03;
+    const y = keypoints[KP.WRIST].y / this.palmAvg;
 
     // Exponential smoothing: mix the new value with the old one (removes camera jitter)
     if (this.smoothY === null) {
