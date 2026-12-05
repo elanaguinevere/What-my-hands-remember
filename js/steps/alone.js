@@ -9,16 +9,16 @@
 //   the recipe card on the wall wipes blank         DrawSVG
 //   steam rises from the pot                        DrawSVG
 //   the lines appear one by one
-//   you at the stove: headphones on, long dyed-red hair, bordeaux sweater,
+//   you at the stove: headphones on, long dark brown hair, bordeaux sweater,
 //   stirring the pot and bobbing to the music (a small loop, not scroll-linked)
-//   a hand — now in HER colours — drops a pinch of salt into the pot   MotionPath
+//   you put the spoon down and drop a pinch of salt into the pot      MotionPath
 // Scrolling past the end → finale. Reduced motion: the same, without the salt flight.
 // ============================================================================
 
 import { story } from '../story.js';
 import { pot, hand, COLOURS, YOU } from '../scene/drawings.js';
 
-const HAIR = '#c8322b';   // dyed red
+const HAIR = '#4a2c1f';   // dark brown
 
 // You, cooking on your own: from the waist up, behind the counter, next to the pot
 function youAtTheStove(ink) {
@@ -56,6 +56,12 @@ function yourStirringArm(ink) {
       <line x1="758" y1="282" x2="700" y2="318" stroke="${ink}" stroke-width="11" stroke-linecap="round"/>
       <line x1="758" y1="282" x2="700" y2="318" stroke="${COLOURS.wood}" stroke-width="6" stroke-linecap="round"/>
       <circle cx="748" cy="294" r="13" fill="${skin}" stroke="${ink}" stroke-width="3"/>
+    </g>
+    <!-- the same arm, reaching over the pot with a pinch of salt (shown only for the salt) -->
+    <g class="you-salt-arm" opacity="0">
+      <path d="M800,292 Q800,228 746,222" stroke="${ink}" stroke-width="32" fill="none" stroke-linecap="round"/>
+      <path d="M800,292 Q800,228 746,222" stroke="${sweater}" stroke-width="25" fill="none" stroke-linecap="round"/>
+      <g transform="translate(740 236) scale(.4)">${hand('pinch', { ...YOU, withSleeve: false })}</g>
     </g>`;
 }
 
@@ -89,8 +95,7 @@ function buildKitchen(svg) {
     <g class="alone-steam" fill="none" stroke="#f3ece0" stroke-width="6" stroke-linecap="round" opacity=".8">
       <path d="M590,300 C570,270 610,250 590,220"/><path d="M640,292 C620,262 660,242 640,205"/><path d="M690,300 C670,270 710,250 690,220"/>
     </g>
-    <path class="salt-path" d="M540,185 C560,220 610,260 640,312" fill="none"/>
-    <g class="salt-hand" opacity="0"><g transform="translate(540 150) scale(.8)">${hand('pinch')}</g></g>
+    <path class="salt-path" d="M732,260 C726,280 712,298 700,316" fill="none"/>
     <circle class="salt" cx="0" cy="0" r="5" fill="#fbf6ec" opacity="0"/>
     <!-- her kitchen, in the day (fades away) -->
     <g class="her-kitchen">
@@ -143,14 +148,16 @@ export default {
         '<.4')
       .to(qa('.alone-steam path'), { drawSVG: '100%', stagger: 0.2, duration: 0.8, ease: 'sine.out' }, '<.2');
 
-    // A pinch of salt, from a hand in her colours, along the path into the pot (MotionPath)
+    // A pinch of salt, from your own fingers, along the path into the pot (MotionPath)
     if (!ctx.reducedMotion) {
       timeline
-        .to(q('.salt-hand'), { opacity: 1, duration: 0.3 }, '>')
+        .to(q('.you-arm'), { opacity: 0, duration: 0.2 }, '>')
+        .to(q('.you-salt-arm'), { opacity: 1, duration: 0.3 }, '<')
         .set(q('.salt'), { opacity: 1 })
         .to(q('.salt'), { motionPath: { path: q('.salt-path'), align: q('.salt-path'), alignOrigin: [0.5, 0.5] }, duration: 0.8, ease: 'power1.in' })
         .to(q('.salt'), { opacity: 0, duration: 0.1 })
-        .to(q('.salt-hand'), { opacity: 0, duration: 0.4 }, '>.2');
+        .to(q('.you-salt-arm'), { opacity: 0, duration: 0.3 }, '>.2')
+        .to(q('.you-arm'), { opacity: 1, duration: 0.3 }, '<');
     }
 
     // Each line fades in at its own moment (0.6, 1.2, 1.8 …)
@@ -158,10 +165,10 @@ export default {
       timeline.fromTo(line, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 0.6 + i * 0.6);
     });
 
-    // You hum along to your music: the head bobs, the notes float, the spoon goes round
+    // You hum along to your music: the head sways a little (pivot = bottom of the neck, so it stays on the body), the notes float, the spoon goes round
     const music = gsap.timeline({ repeat: -1 })
-      .to(q('.you-head'), { rotation: 4, transformOrigin: '850px 260px', duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' })
-      .to(q('.you-head'), { rotation: -3, transformOrigin: '850px 260px', duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+      .to(q('.you-head'), { rotation: 1.5, svgOrigin: '850 262', duration: 0.7, yoyo: true, repeat: 1, ease: 'sine.inOut' })
+      .to(q('.you-head'), { rotation: -1.2, svgOrigin: '850 262', duration: 0.7, yoyo: true, repeat: 1, ease: 'sine.inOut' });
     const notes = gsap.fromTo(qa('.music-notes text'), { y: 0, opacity: 0 }, { y: -30, opacity: 1, duration: 1.6, stagger: 0.8, repeat: -1, ease: 'sine.out' });
     const stir = gsap.to(q('.you-arm'), { x: -10, y: 4, duration: 1, yoyo: true, repeat: -1, ease: 'sine.inOut' });
     if (ctx.reducedMotion) [music, notes, stir].forEach(tween => tween.pause(0));

@@ -212,7 +212,7 @@ function tasteFace(svg, animations, api) {
   const faces = { watch: svg.querySelector('.face-watch'), smile: svg.querySelector('.face-smile'), laugh: svg.querySelector('.face-laugh') };
 
   // A slow, small nod while she waits
-  const idle = gsap.to(head, { rotation: 2, transformOrigin: '200px 200px', duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+  const idle = gsap.to(head, { rotation: 2, svgOrigin: '200 236', duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
   animations.push(idle);
 
   api.react = (expression) => {
