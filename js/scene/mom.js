@@ -172,14 +172,15 @@ function stirDemo(svg, animations) {
 }
 
 
-// ---------- Taste: her face, watching you. react('smile' | 'laugh' | 'watch') ----------
+// ---------- Taste: her face (glasses, hair to her shoulders), watching you. react('smile' | 'laugh' | 'watch') ----------
 function tasteFace(svg, animations, api) {
   const { ink, skin, sleeve } = COLOURS;
   svg.innerHTML = `
     <path d="M90,300 Q100,230 200,226 Q300,230 310,300 Z" fill="${sleeve}" stroke="${ink}" stroke-width="3"/>
-    <rect x="182" y="196" width="36" height="40" fill="${skin}" stroke="${ink}" stroke-width="3"/>
     <g class="mom-head">
-      <circle cx="200" cy="58" r="30" fill="#3a2a22" stroke="${ink}" stroke-width="3"/>
+      <!-- her hair at the back: down to her shoulders, with a soft wavy end -->
+      <path class="hair-back" d="M200,40 C130,40 112,90 116,150 C119,190 110,215 104,236 Q128,248 150,238 Q172,246 200,238 Q228,246 250,238 Q272,248 296,236 C290,215 281,190 284,150 C288,90 270,40 200,40 Z" fill="#3a2a22" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="182" y="196" width="36" height="40" fill="${skin}" stroke="${ink}" stroke-width="3"/>
       <ellipse cx="200" cy="128" rx="66" ry="80" fill="${skin}" stroke="${ink}" stroke-width="3"/>
       <path d="M134,122 Q130,50 200,46 Q270,50 266,122 Q252,84 200,80 Q160,82 134,122 Z" fill="#3a2a22" stroke="${ink}" stroke-width="3"/>
       <g class="brows" stroke="${ink}" stroke-width="3" stroke-linecap="round" fill="none">
@@ -199,6 +200,12 @@ function tasteFace(svg, animations, api) {
         <path d="M174,158 Q200,158 226,158 Q222,192 200,192 Q178,192 174,158 Z" fill="#7a2e22" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
         <path d="M180,160 h40" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
         <circle cx="158" cy="150" r="10" fill="#e07a5f" opacity=".45"/><circle cx="242" cy="150" r="10" fill="#e07a5f" opacity=".45"/>
+      </g>
+      <!-- her glasses: stay on for every expression -->
+      <g class="glasses" stroke="${ink}" stroke-width="3" stroke-linecap="round">
+        <rect x="157" y="113" width="38" height="30" rx="11" fill="#fff" fill-opacity=".18"/>
+        <rect x="205" y="113" width="38" height="30" rx="11" fill="#fff" fill-opacity=".18"/>
+        <path d="M195,126 q5,-5 10,0 M157,124 L136,119 M243,124 L264,119" fill="none"/>
       </g>
     </g>`;
   const head = svg.querySelector('.mom-head');

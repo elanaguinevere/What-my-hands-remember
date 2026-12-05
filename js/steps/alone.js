@@ -9,12 +9,55 @@
 //   the recipe card on the wall wipes blank         DrawSVG
 //   steam rises from the pot                        DrawSVG
 //   the lines appear one by one
+//   you at the stove: headphones on, long dyed-red hair, bordeaux sweater,
+//   stirring the pot and bobbing to the music (a small loop, not scroll-linked)
 //   a hand — now in HER colours — drops a pinch of salt into the pot   MotionPath
 // Scrolling past the end → finale. Reduced motion: the same, without the salt flight.
 // ============================================================================
 
 import { story } from '../story.js';
-import { pot, hand, COLOURS } from '../scene/drawings.js';
+import { pot, hand, COLOURS, YOU } from '../scene/drawings.js';
+
+const HAIR = '#c8322b';   // dyed red
+
+// You, cooking on your own: from the waist up, behind the counter, next to the pot
+function youAtTheStove(ink) {
+  const { skin, sleeveColour: sweater } = YOU;
+  return `
+    <g class="you-cooking">
+      <path d="M770,385 Q772,272 850,260 Q928,272 930,385 Z" fill="${sweater}" stroke="${ink}" stroke-width="3"/>
+      <g class="you-head">
+        <!-- long hair at the back, falling over the shoulders -->
+        <path d="M850,150 C804,150 794,190 796,232 C798,276 788,312 794,342 Q810,352 824,338 L828,252 L872,252 L876,338 Q890,352 906,342 C912,312 902,276 904,232 C906,190 896,150 850,150 Z" fill="${HAIR}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="838" y="226" width="24" height="36" fill="${skin}" stroke="${ink}" stroke-width="3"/>
+        <ellipse cx="850" cy="200" rx="34" ry="42" fill="${skin}" stroke="${ink}" stroke-width="3"/>
+        <path d="M816,198 Q814,154 850,152 Q886,154 884,198 Q872,174 846,172 Q826,174 816,198 Z" fill="${HAIR}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+        <!-- eyes closed, humming along -->
+        <path d="M830,206 q6,5 12,0 M858,206 q6,5 12,0 M842,224 q8,6 16,0" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="826" cy="218" r="6" fill="#e07a5f" opacity=".4"/><circle cx="874" cy="218" r="6" fill="#e07a5f" opacity=".4"/>
+        <!-- headphones -->
+        <path d="M806,204 C802,134 898,134 894,204" stroke="${ink}" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <rect x="796" y="188" width="18" height="34" rx="8" fill="#d9d4cc" stroke="${ink}" stroke-width="3"/>
+        <rect x="886" y="188" width="18" height="34" rx="8" fill="#d9d4cc" stroke="${ink}" stroke-width="3"/>
+      </g>
+      <g class="music-notes" fill="#f3ece0" font-size="26" font-family="serif">
+        <text x="920" y="170">♪</text><text x="770" y="150">♫</text>
+      </g>
+    </g>`;
+}
+
+// Your arm reaching into the pot with a wooden spoon (drawn in front of the pot)
+function yourStirringArm(ink) {
+  const { skin, sleeveColour: sweater } = YOU;
+  return `
+    <g class="you-arm">
+      <path d="M800,290 Q776,318 752,300" stroke="${ink}" stroke-width="32" fill="none" stroke-linecap="round"/>
+      <path d="M800,290 Q776,318 752,300" stroke="${sweater}" stroke-width="25" fill="none" stroke-linecap="round"/>
+      <line x1="758" y1="282" x2="700" y2="318" stroke="${ink}" stroke-width="11" stroke-linecap="round"/>
+      <line x1="758" y1="282" x2="700" y2="318" stroke="${COLOURS.wood}" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="748" cy="294" r="13" fill="${skin}" stroke="${ink}" stroke-width="3"/>
+    </g>`;
+}
 
 function buildKitchen(svg) {
   const { ink } = COLOURS;
@@ -37,15 +80,17 @@ function buildKitchen(svg) {
     <polygon class="lamp-light" points="600,150 680,150 820,380 460,380" fill="#ffd27a" opacity="0"/>
     <path d="M598,150 L612,108 L668,108 L682,150 Z" fill="#c4623a" stroke="#0f0d14" stroke-width="3"/>
     <ellipse class="lamp-bulb" cx="640" cy="152" rx="18" ry="6" fill="#ffd27a" opacity=".3"/>
+    ${youAtTheStove(ink)}
     <!-- the counter + the pot -->
     <rect x="0" y="380" width="960" height="160" fill="#3a3346"/>
     <path d="M0,380 H960" stroke="#0f0d14" stroke-width="5"/>
     <g class="sketch">${pot(640, 318, 130, 24, 'curry', '#9c4a1c')}</g>
+    ${yourStirringArm(ink)}
     <g class="alone-steam" fill="none" stroke="#f3ece0" stroke-width="6" stroke-linecap="round" opacity=".8">
       <path d="M590,300 C570,270 610,250 590,220"/><path d="M640,292 C620,262 660,242 640,205"/><path d="M690,300 C670,270 710,250 690,220"/>
     </g>
-    <path class="salt-path" d="M820,180 C780,150 720,170 650,312" fill="none"/>
-    <g class="salt-hand" opacity="0"><g transform="translate(820 150) scale(.8)">${hand('pinch')}</g></g>
+    <path class="salt-path" d="M540,185 C560,220 610,260 640,312" fill="none"/>
+    <g class="salt-hand" opacity="0"><g transform="translate(540 150) scale(.8)">${hand('pinch')}</g></g>
     <circle class="salt" cx="0" cy="0" r="5" fill="#fbf6ec" opacity="0"/>
     <!-- her kitchen, in the day (fades away) -->
     <g class="her-kitchen">
@@ -113,7 +158,16 @@ export default {
       timeline.fromTo(line, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 0.6 + i * 0.6);
     });
 
+    // You hum along to your music: the head bobs, the notes float, the spoon goes round
+    const music = gsap.timeline({ repeat: -1 })
+      .to(q('.you-head'), { rotation: 4, transformOrigin: '850px 260px', duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' })
+      .to(q('.you-head'), { rotation: -3, transformOrigin: '850px 260px', duration: 0.5, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+    const notes = gsap.fromTo(qa('.music-notes text'), { y: 0, opacity: 0 }, { y: -30, opacity: 1, duration: 1.6, stagger: 0.8, repeat: -1, ease: 'sine.out' });
+    const stir = gsap.to(q('.you-arm'), { x: -10, y: 4, duration: 1, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+    if (ctx.reducedMotion) [music, notes, stir].forEach(tween => tween.pause(0));
+
     ctx.cleanup(() => {
+      [music, notes, stir].forEach(tween => tween.kill());
       timeline.scrollTrigger?.kill();
       timeline.kill();
     });

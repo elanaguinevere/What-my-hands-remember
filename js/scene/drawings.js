@@ -124,8 +124,8 @@ const sleeve = (side, colour) => {
           <path d="M-28,44 h56" stroke="${C.ink}" stroke-opacity=".3" stroke-width="2"/>`;
 };
 
-// The visitor's hands: just a pencil outline on paper (they are still learning)
-export const YOU = { skin: '#f3ece0', sleeveColour: '#e2d5bd' };
+// The visitor's hands: pale skin (still learning) in a bordeaux red sweater
+export const YOU = { skin: '#f3ece0', sleeveColour: '#7b1e2e' };
 
 // pose: 'open' | 'fist' | 'flat' | 'pinch' | 1 | 2 | 3 (a number = counting fingers)
 // skin / sleeveColour: mom's by default; pass YOU for the visitor's hands: hand('open', YOU)
