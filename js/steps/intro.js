@@ -10,7 +10,7 @@
 //     exit(ctx) { … }       // optional, called when it ends
 //   };
 //
-// The drawing: her hand (in colour) and yours (only an outline, still empty)
+// The drawing: her hand (light, teal sleeve) and yours (tan, blue sleeve)
 // on both sides of one pot.
 // ============================================================================
 

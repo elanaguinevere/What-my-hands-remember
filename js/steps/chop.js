@@ -16,7 +16,8 @@
 import { story } from '../story.js';
 import { ChopDetector } from '../gestures/chop.js';
 import { showMom } from '../scene/mom.js';
-import { board, knife, knifeGrip, YOU } from '../scene/drawings.js';
+import { board } from '../scene/drawings.js';
+import { elanaGrip, elanaFlatHand, ELANA_YOU } from '../scene/elana-drawings.js';
 
 const SLICES = 8;
 const SLICE_W = 26;
@@ -32,9 +33,8 @@ function buildScene(svg) {
     <g class="onion"></g>
     <path class="slice" d="M220,${BOARD_Y} L220,${BOARD_Y - 70} C200,${BOARD_Y - 72} 168,${BOARD_Y - 50} 168,${BOARD_Y - 24} C168,${BOARD_Y - 8} 180,${BOARD_Y} 196,${BOARD_Y} Z"/>
     <g class="knife-group">
-      ${knife()}
-      <g transform="translate(36 -18)">${knifeGrip(YOU)}</g>
-      <g transform="translate(44 -40) rotate(-6)"><g class="mom-on-yours">${knifeGrip()}</g></g>
+      ${elanaGrip({ colours: ELANA_YOU })}   <!-- your hand: tan, blue sleeve -->
+      <g transform="translate(14 -60) scale(.55)"><g class="mom-on-yours">${elanaFlatHand()}</g></g>
     </g>`;
 
   const onion = svg.querySelector('.onion');

@@ -16,7 +16,8 @@
 // ============================================================================
 
 import { story } from '../story.js';
-import { hand, knife, knifeGrip, pestle, spoon, pot, mortar, board, COLOURS } from './drawings.js';
+import { hand, pestle, spoon, pot, mortar, board, COLOURS } from './drawings.js';
+import { elanaGrip, ELANA_MOM } from './elana-drawings.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -66,8 +67,7 @@ function chopDemo(svg, animations) {
       <path d="M150,230 L150,166 Q175,160 200,170 L200,230 Z" fill="#f4ead6" stroke="${COLOURS.ink}" stroke-width="2.5"/>
     </g>
     <g transform="translate(210 230)"><g class="mom-knife">
-      ${knife()}
-      <g transform="translate(36 -18)">${knifeGrip()}</g>
+      ${elanaGrip({ colours: ELANA_MOM })}
     </g></g>`;
   const blade = svg.querySelector('.mom-knife');
   // Up slowly, down quick: about 1.4 chops per second (the speed she asks for)
