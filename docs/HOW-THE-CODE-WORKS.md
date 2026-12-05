@@ -90,7 +90,7 @@ Five kinds: direct (spoon follows the hand), continuous (speed → steam), accum
 ## What each step draws
 
 Every cooking step has the same layout: **her side** (`.mom-art`, filled by `js/scene/mom.js`) and **your side** (the `<svg class="scene">`, drawn by the step itself with the shapes from `js/scene/drawings.js`).
-Her hands: light skin, teal sleeve. Yours: tan skin, blue sleeve (`COLOURS` and `YOU` in `drawings.js`; Elana's own traced drawings with `ELANA_MOM` / `ELANA_YOU` in `js/scene/elana-drawings.js`). A tool that follows your hand uses `HandFollower` from `js/gestures/follow.js` + a `Mapping` (direct, smoothed 0.12 s), exactly like E8.
+Her hands are in colour; yours are a pencil outline. A tool that follows your hand uses `HandFollower` from `js/gestures/follow.js` + a `Mapping` (direct, smoothed 0.12 s), exactly like E8.
 
 The coach (`js/input/coach.js`) watches every camera step: no hand / no face for 1.5 s → a tip next to the preview; a framing or light warning that lasts → its fix; below 10 fps for 5 s → offer the mouse.
 

@@ -23,10 +23,10 @@
 
 export const COLOURS = {
   ink: '#2b2622',
-  skin: '#e8c49c',       // mom's hands: light skin (Elana's drawings, 5 Dec)
-  skinLine: '#c9a57c',   // her knuckle lines
-  sleeve: '#00a99d',     // mom's teal sleeve
-  sleeveLine: '#008f85',
+  skin: '#d6a07a',       // mom's hands
+  skinLine: '#a8714d',   // knuckle lines
+  sleeve: '#7d8a62',     // her olive cardigan
+  sleeveLine: '#5c6747',
   wood: '#c99f6c',
   pot: '#3b3430',
   steel: '#c9c6bf'
@@ -110,7 +110,7 @@ const line = (f, width, colour) =>
 const rect = (p, extra) =>
   `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.r}" ${extra}/>`;
 
-// The sleeve of her top, coming in from below (or from the side for 'flat')
+// The sleeve of her cardigan, coming in from below (or from the side for 'flat')
 const sleeve = (side, colour) => {
   if (side === 'right') {
     return `<path d="M34,-22 L130,-30 L130,30 L34,22 Z" fill="${colour}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>
@@ -124,8 +124,8 @@ const sleeve = (side, colour) => {
           <path d="M-28,44 h56" stroke="${C.ink}" stroke-opacity=".3" stroke-width="2"/>`;
 };
 
-// The visitor's hands: tan skin, blue sleeve (Elana's drawings, 5 Dec)
-export const YOU = { skin: '#c69c6d', sleeveColour: '#29abe2' };
+// The visitor's hands: just a pencil outline on paper (they are still learning)
+export const YOU = { skin: '#f3ece0', sleeveColour: '#e2d5bd' };
 
 // pose: 'open' | 'fist' | 'flat' | 'pinch' | 1 | 2 | 3 (a number = counting fingers)
 // skin / sleeveColour: mom's by default; pass YOU for the visitor's hands: hand('open', YOU)

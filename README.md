@@ -141,7 +141,7 @@ Each step also has its own small sub-state (e.g. chop: chopping ⇄ too-fast →
 
 | Step | What you see | Finding |
 |---|---|---|
-| every step | her hands demonstrate on the left (light skin, teal sleeve); your hands on the right (tan skin, blue sleeve) | concept: copying is the mechanic |
+| every step | her hands demonstrate on the left (drawn, or her video); your hands are a pencil outline on the right | concept: copying is the mechanic |
 | every step | a coach next to the camera preview: "I can't see your hand", "come closer", "turn on a light"; very slow → offer the mouse | E5 (hand lost 77% → no feedback), E9, E1 |
 | setup | plain-language problems only; a CPU-only browser is offered the mouse | E9, E1 (0.5 fps on CPU) |
 | teach | big camera preview, bars per shape, "fewer than 10 samples" warning | E5 |
