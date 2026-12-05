@@ -10,7 +10,7 @@
 //   steam rises from the pot                        DrawSVG
 //   the lines appear one by one
 //   you at the stove: headphones on, long dark brown hair, bordeaux sweater,
-//   stirring the pot and bobbing to the music (a small loop, not scroll-linked)
+//   stirring the pot, music notes floating up (a small loop, not scroll-linked)
 //   you put the spoon down and drop a pinch of salt into the pot      MotionPath
 // Scrolling past the end → finale. Reduced motion: the same, without the salt flight.
 // ============================================================================
@@ -165,16 +165,13 @@ export default {
       timeline.fromTo(line, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 0.6 + i * 0.6);
     });
 
-    // You hum along to your music: the head sways a little (pivot = bottom of the neck, so it stays on the body), the notes float, the spoon goes round
-    const music = gsap.timeline({ repeat: -1 })
-      .to(q('.you-head'), { rotation: 1.5, svgOrigin: '850 262', duration: 0.7, yoyo: true, repeat: 1, ease: 'sine.inOut' })
-      .to(q('.you-head'), { rotation: -1.2, svgOrigin: '850 262', duration: 0.7, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+    // You hum along to your music: the notes float and the spoon goes round (the head stays still)
     const notes = gsap.fromTo(qa('.music-notes text'), { y: 0, opacity: 0 }, { y: -30, opacity: 1, duration: 1.6, stagger: 0.8, repeat: -1, ease: 'sine.out' });
     const stir = gsap.to(q('.you-arm'), { x: -10, y: 4, duration: 1, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-    if (ctx.reducedMotion) [music, notes, stir].forEach(tween => tween.pause(0));
+    if (ctx.reducedMotion) [notes, stir].forEach(tween => tween.pause(0));
 
     ctx.cleanup(() => {
-      [music, notes, stir].forEach(tween => tween.kill());
+      [notes, stir].forEach(tween => tween.kill());
       timeline.scrollTrigger?.kill();
       timeline.kill();
     });
